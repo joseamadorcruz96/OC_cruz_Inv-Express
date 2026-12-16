@@ -43,6 +43,7 @@ firebase-adminsdk-*.json
 *.sqlite3
 *.db
 datos_reales/
+excel/
 backups/
 dumps/
 exports/
