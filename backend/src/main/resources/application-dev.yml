@@ -1,0 +1,4 @@
+logging:
+  level:
+    com.opticacruz.inventario: DEBUG
+    org.flywaydb: INFO

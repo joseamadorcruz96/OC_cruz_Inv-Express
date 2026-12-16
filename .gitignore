@@ -1,0 +1,114 @@
+# ==============================================================================
+# Óptica Cruz — Inventario Express | .gitignore Blindado (Repositorio Público)
+# ==============================================================================
+
+# --- Secretos y Variables de Entorno ---
+.env
+.env.*
+!.env.example
+*.secret
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+secrets/
+credentials/
+
+# --- Configuración Local Sensible (Spring Boot / Android / Firebase) ---
+application-local.yml
+application-local.yaml
+application-local.properties
+application-prod.yml
+application-prod.yaml
+application-prod.properties
+local.properties
+keystore.properties
+*.jks
+*.keystore
+google-services.json
+**/google-services.json
+firebase-adminsdk-*.json
+
+# --- Datos Reales de Negocio, Planillas y Volcados SQL ---
+*.xlsx
+*.xls
+*.xlsm
+*.ods
+*.csv
+*.tsv
+*.dump
+*.bak
+*.sqlite
+*.sqlite3
+*.db
+datos_reales/
+backups/
+dumps/
+exports/
+
+# Bloquear cualquier archivo .sql suelto excepto migraciones limpias de Flyway y seeds ficticios
+*.sql
+!backend/src/main/resources/db/migration/
+!backend/src/main/resources/db/migration/*.sql
+!backend/src/main/resources/db/seed/
+!backend/src/main/resources/db/seed/*.sql
+
+# --- Java / Maven / Spring Boot (/backend) ---
+**/target/
+*.class
+*.jar
+*.war
+*.ear
+hs_err_pid*
+replay_pid*
+.mvn/timing.properties
+!.mvn/wrapper/maven-wrapper.jar
+
+# --- Node / React / Vite / TypeScript (/web) ---
+**/node_modules/
+**/dist/
+**/dist-ssr/
+**/.vite/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.eslintcache
+coverage/
+
+# --- Android / Kotlin / Gradle (/android) ---
+**/.gradle/
+**/build/
+**/.cxx/
+**/captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.iml
+android/.idea/
+android/local.properties
+
+# --- Docker / Volúmenes de Base de Datos Locales ---
+pgdata/
+postgres_data/
+docker-compose.override.yml
+
+# --- Documentos internos de planificación y seguimiento ---
+BLUEPRINT.md
+ESTADO_PROYECTO.md
+
+# --- IDEs, Editores y Sistema Operativo ---
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log
+*.tmp
