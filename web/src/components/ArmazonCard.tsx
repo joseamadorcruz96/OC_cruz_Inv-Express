@@ -13,12 +13,18 @@ export function ArmazonCard({ armazon, busy, onAdjustStock, onEdit }: ArmazonCar
   const stockLevel = armazon.stock === 0 ? "zero" : armazon.stock <= 1 ? "low" : "ok";
   const stockLabel =
     stockLevel === "zero" ? "Sin stock" : stockLevel === "low" ? "Stock bajo" : "Disponible";
+  const isBodega = armazon.ubicacion === "BODEGA";
 
   return (
     <article className="armazon-card">
       <div className="armazon-card-top">
         <div>
-          <span className="brand-badge">{armazon.marca}</span>
+          <div className="badge-row">
+            <span className="brand-badge">{armazon.marca}</span>
+            <span className={`loc-badge ${isBodega ? "bodega" : "sala"}`}>
+              {isBodega ? "Bodega" : "Sala"}
+            </span>
+          </div>
           <h3 className="armazon-model mono">{armazon.codigoModelo}</h3>
           {armazon.variante && <p className="armazon-variant">{armazon.variante}</p>}
           {armazon.proveedor && <p className="armazon-provider">Prov: {armazon.proveedor}</p>}
@@ -26,6 +32,9 @@ export function ArmazonCard({ armazon, busy, onAdjustStock, onEdit }: ArmazonCar
 
         <div className="price-block">
           <div className="price-value mono">{formatClp(armazon.precio)}</div>
+          {armazon.costo > 0 && (
+            <div className="cost-sub mono">Costo: {formatClp(armazon.costo)}</div>
+          )}
           <span className={`stock-badge ${stockLevel}`}>{stockLabel}</span>
         </div>
       </div>

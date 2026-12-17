@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api/client";
 import { BalanceView } from "./components/BalanceView";
+import { CristalesView } from "./components/CristalesView";
 import { HeaderNav, type AppTab } from "./components/HeaderNav";
 import { LoginView, type ServerStatus } from "./components/LoginView";
 import { MovimientosView } from "./components/MovimientosView";
@@ -58,6 +59,7 @@ function AuthenticatedApp() {
       <HeaderNav activeTab={activeTab} onSelectTab={setActiveTab} serverStatus={serverStatus} />
 
       {activeTab === "sala" && <SalaVentasView onToast={showToast} />}
+      {activeTab === "cristales" && <CristalesView onToast={showToast} />}
       {activeTab === "balance" && <BalanceView />}
       {activeTab === "movimientos" && <MovimientosView onToast={showToast} />}
 

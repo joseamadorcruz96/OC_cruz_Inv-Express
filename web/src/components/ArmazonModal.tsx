@@ -1,20 +1,33 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { AlertCircle, Save, Trash2, X } from "lucide-react";
 import { ApiClientError } from "../api/client";
-import type { ArmazonDTO, ArmazonRequest } from "../types/api";
+import type {
+  ArmazonDTO,
+  ArmazonRequest,
+  MarcaDTO,
+  MaterialArmazon,
+  TipoArmazon,
+  UbicacionArmazon,
+} from "../types/api";
+import { MarcaCombobox } from "./MarcaCombobox";
 
 export interface ArmazonDraft {
+  marcaId?: number | null;
   marca?: string;
   codigoModelo?: string;
   variante?: string;
   precio?: number | null;
+  costo?: number | null;
   stock?: number;
+  ubicacion?: UbicacionArmazon;
   proveedor?: string | null;
 }
 
 interface ArmazonModalProps {
   armazon: ArmazonDTO | null;
   initialDraft?: ArmazonDraft | null;
+  marcas: MarcaDTO[];
+  onMarcaCreated: (marca: MarcaDTO) => void;
   onClose: () => void;
   onSave: (payload: ArmazonRequest, existingId: number | null) => Promise<void>;
   onDelete?: (id: number) => Promise<void>;
@@ -23,13 +36,28 @@ interface ArmazonModalProps {
 export function ArmazonModal({
   armazon,
   initialDraft,
+  marcas,
+  onMarcaCreated,
   onClose,
   onSave,
   onDelete,
 }: ArmazonModalProps) {
   const isEditing = Boolean(armazon);
 
-  const [marca, setMarca] = useState(armazon?.marca ?? initialDraft?.marca ?? "");
+  const initialMatchedMarca = (() => {
+    if (armazon?.marcaId) return armazon.marcaId;
+    if (initialDraft?.marcaId) return initialDraft.marcaId;
+    if (initialDraft?.marca) {
+      const m = marcas.find(
+        (item) => item.nombre.toLowerCase() === initialDraft.marca?.trim().toLowerCase()
+      );
+      if (m) return m.id;
+    }
+    return null;
+  })();
+
+  const [marcaId, setMarcaId] = useState<number | null>(initialMatchedMarca);
+  const [marcaNombre, setMarcaNombre] = useState(armazon?.marca ?? initialDraft?.marca ?? "");
   const [codigoModelo, setCodigoModelo] = useState(
     armazon?.codigoModelo ?? initialDraft?.codigoModelo ?? ""
   );
@@ -37,8 +65,18 @@ export function ArmazonModal({
   const [precio, setPrecio] = useState(
     armazon ? String(armazon.precio) : initialDraft?.precio != null ? String(initialDraft.precio) : ""
   );
+  const [costo, setCosto] = useState(
+    armazon ? String(armazon.costo ?? 0) : initialDraft?.costo != null ? String(initialDraft.costo) : "0"
+  );
   const [stock, setStock] = useState(
     armazon ? String(armazon.stock) : String(initialDraft?.stock ?? 1)
+  );
+  const [ubicacion, setUbicacion] = useState<UbicacionArmazon>(
+    armazon?.ubicacion ?? initialDraft?.ubicacion ?? "SALA_VENTA"
+  );
+  const [tipoArmazon, setTipoArmazon] = useState<TipoArmazon>(armazon?.tipoArmazon ?? "OPTICO");
+  const [materialArmazon, setMaterialArmazon] = useState<MaterialArmazon>(
+    armazon?.materialArmazon ?? "NO_ESPECIFICADO"
   );
   const [proveedor, setProveedor] = useState(
     armazon?.proveedor ?? initialDraft?.proveedor ?? ""
@@ -59,14 +97,23 @@ export function ArmazonModal({
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     const precioNum = Number(precio);
+    const costoNum = costo.trim() === "" ? 0 : Number(costo);
     const stockNum = Number(stock);
 
-    if (!marca.trim() || !codigoModelo.trim()) {
-      setError("Marca y código de modelo son obligatorios.");
+    if (marcaId == null) {
+      setError("Selecciona una marca existente o créala al vuelo en el selector de marcas.");
+      return;
+    }
+    if (!codigoModelo.trim()) {
+      setError("El código de modelo es obligatorio.");
       return;
     }
     if (!Number.isInteger(precioNum) || precioNum < 0) {
       setError("Ingresa un precio entero en CLP válido (0 o mayor).");
+      return;
+    }
+    if (!Number.isInteger(costoNum) || costoNum < 0) {
+      setError("Ingresa un costo entero en CLP válido (0 o mayor).");
       return;
     }
     if (!Number.isInteger(stockNum) || stockNum < 0) {
@@ -79,11 +126,16 @@ export function ArmazonModal({
     try {
       await onSave(
         {
-          marca: marca.trim(),
+          marcaId,
+          marca: marcaNombre.trim() || undefined,
           codigoModelo: codigoModelo.trim(),
           variante: variante.trim(),
           precio: precioNum,
+          costo: costoNum,
           stock: stockNum,
+          ubicacion,
+          tipoArmazon,
+          materialArmazon,
           proveedor: proveedor.trim() ? proveedor.trim() : null,
           version: armazon?.version,
         },
@@ -143,16 +195,20 @@ export function ArmazonModal({
         <form onSubmit={handleSubmit}>
           <div className="form-grid-2">
             <div className="field">
-              <label htmlFor="f-marca">Marca *</label>
-              <input
+              <label htmlFor="f-marca">Marca controlada *</label>
+              <MarcaCombobox
                 id="f-marca"
-                className="input"
+                marcas={marcas}
+                selectedMarcaId={marcaId}
+                initialText={marcaNombre}
+                ambito="ARMAZONES"
                 required
-                maxLength={80}
-                autoFocus
-                placeholder="Ej. Solis"
-                value={marca}
-                onChange={(e) => setMarca(e.target.value)}
+                placeholder="Buscar o crear marca..."
+                onSelect={(m) => {
+                  setMarcaId(m ? m.id : null);
+                  setMarcaNombre(m ? m.nombre : "");
+                }}
+                onMarcaCreated={onMarcaCreated}
               />
             </div>
 
@@ -170,21 +226,36 @@ export function ArmazonModal({
             </div>
           </div>
 
-          <div className="field">
-            <label htmlFor="f-variante">Variante (color, calibre, detalle)</label>
-            <input
-              id="f-variante"
-              className="input"
-              maxLength={120}
-              placeholder="Ej. Negro Mate 54mm"
-              value={variante}
-              onChange={(e) => setVariante(e.target.value)}
-            />
-          </div>
-
           <div className="form-grid-2">
             <div className="field">
-              <label htmlFor="f-precio">Precio CLP *</label>
+              <label htmlFor="f-variante">Variante (color, calibre, detalle)</label>
+              <input
+                id="f-variante"
+                className="input"
+                maxLength={120}
+                placeholder="Ej. Negro Mate 54mm"
+                value={variante}
+                onChange={(e) => setVariante(e.target.value)}
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="f-ubicacion">Ubicación *</label>
+              <select
+                id="f-ubicacion"
+                className="input"
+                value={ubicacion}
+                onChange={(e) => setUbicacion(e.target.value as UbicacionArmazon)}
+              >
+                <option value="SALA_VENTA">Sala de Venta</option>
+                <option value="BODEGA">Bodega</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="form-grid-3">
+            <div className="field">
+              <label htmlFor="f-precio">Precio venta CLP *</label>
               <input
                 id="f-precio"
                 className="input mono"
@@ -195,6 +266,20 @@ export function ArmazonModal({
                 placeholder="49990"
                 value={precio}
                 onChange={(e) => setPrecio(e.target.value)}
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="f-costo">Costo CLP</label>
+              <input
+                id="f-costo"
+                className="input mono"
+                type="number"
+                min={0}
+                step={1}
+                placeholder="14500"
+                value={costo}
+                onChange={(e) => setCosto(e.target.value)}
               />
             </div>
 
@@ -210,6 +295,38 @@ export function ArmazonModal({
                 value={stock}
                 onChange={(e) => setStock(e.target.value)}
               />
+            </div>
+          </div>
+
+          <div className="form-grid-2">
+            <div className="field">
+              <label htmlFor="f-tipo-arm">Tipo</label>
+              <select
+                id="f-tipo-arm"
+                className="input"
+                value={tipoArmazon}
+                onChange={(e) => setTipoArmazon(e.target.value as TipoArmazon)}
+              >
+                <option value="OPTICO">Óptico</option>
+                <option value="SOL">Sol</option>
+              </select>
+            </div>
+
+            <div className="field">
+              <label htmlFor="f-mat-arm">Material</label>
+              <select
+                id="f-mat-arm"
+                className="input"
+                value={materialArmazon}
+                onChange={(e) => setMaterialArmazon(e.target.value as MaterialArmazon)}
+              >
+                <option value="NO_ESPECIFICADO">Sin especificar</option>
+                <option value="ACETATO">Acetato</option>
+                <option value="METALICO">Metálico</option>
+                <option value="TITANIO">Titanio</option>
+                <option value="TR90">TR90</option>
+                <option value="MIXTO">Mixto</option>
+              </select>
             </div>
           </div>
 

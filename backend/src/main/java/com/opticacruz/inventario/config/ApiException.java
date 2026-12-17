@@ -50,6 +50,34 @@ public class ApiException extends RuntimeException {
         );
     }
 
+    public static ApiException duplicateArmazon(String marca, String codigoModelo, String variante, String ubicacion) {
+        String detalleVariante = (variante == null || variante.isBlank()) ? "sin variante" : variante;
+        return new ApiException(
+                HttpStatus.CONFLICT,
+                "ARMAZON_DUPLICADO",
+                "Armazón duplicado",
+                "Ya existe un armazón activo en " + ubicacion + " para " + marca + " " + codigoModelo + " (" + detalleVariante + ")."
+        );
+    }
+
+    public static ApiException duplicateMarca(String nombreExistente) {
+        return new ApiException(
+                HttpStatus.CONFLICT,
+                "MARCA_DUPLICADA",
+                "Marca duplicada",
+                "Ya existe una marca equivalente registrada: \"" + nombreExistente + "\"."
+        );
+    }
+
+    public static ApiException duplicateCristal() {
+        return new ApiException(
+                HttpStatus.CONFLICT,
+                "CRISTAL_DUPLICADO",
+                "Cristal duplicado",
+                "Ya existe un cristal activo con la misma graduación, material, índice, base, tratamientos y diámetro."
+        );
+    }
+
     public static ApiException badRequest(String codigo, String mensaje) {
         return new ApiException(HttpStatus.BAD_REQUEST, codigo, "Solicitud inválida", mensaje);
     }

@@ -1,13 +1,35 @@
 import type {
+  AmbitoEdicion,
   ArmazonDTO,
   ArmazonRequest,
+  BalanceCristalesResponse,
   BalanceResponse,
+  BaseOptica,
+  BorradorDTO,
+  BorradorRequest,
+  CristalDTO,
+  CristalRequest,
+  CristalSearchParams,
   CurrentUserResponse,
   LoginRequest,
   LoginResponse,
+  LoteArmazonesRequest,
+  LoteCristalesRequest,
+  LoteModificacionCompletoDTO,
+  LoteModificacionDTO,
+  MarcaDTO,
+  MarcaRequest,
+  MaterialArmazon,
+  MaterialCristal,
+  MovimientoCristalDTO,
   MovimientoStockDTO,
   OrigenMovimiento,
   ProblemDetail,
+  ResumenCristalesResponse,
+  ResumenMarcaArmazonDTO,
+  TipoArmazon,
+  TratamientoCristal,
+  UbicacionArmazon,
   VozResponse,
 } from "../types/api";
 
@@ -126,12 +148,60 @@ export const api = {
 
   me: () => request<CurrentUserResponse>("/api/auth/me", { method: "GET" }),
 
-  buscarArmazones: (q: string, limit = 24) => {
+  // --- Marcas ---
+  listarMarcas: (ambito?: "ARMAZONES" | "CRISTALES" | "SOL") => {
+    const params = new URLSearchParams();
+    if (ambito) params.set("ambito", ambito);
+    const qs = params.toString();
+    return request<MarcaDTO[]>(`/api/marcas${qs ? `?${qs}` : ""}`);
+  },
+
+  buscarMarcasSimilares: (q: string, limit = 6) => {
+    const params = new URLSearchParams();
+    params.set("q", q.trim());
+    params.set("limit", String(limit));
+    return request<MarcaDTO[]>(`/api/marcas/similares?${params.toString()}`);
+  },
+
+  crearMarca: (payload: MarcaRequest) =>
+    request<MarcaDTO>("/api/marcas", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  actualizarMarca: (id: number, payload: MarcaRequest) =>
+    request<MarcaDTO>(`/api/marcas/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+
+  // --- Armazones ---
+  buscarArmazones: (
+    q: string,
+    limit = 30,
+    filters?: {
+      marcaId?: number | null;
+      ubicacion?: UbicacionArmazon | "";
+      tipos?: TipoArmazon[];
+      materiales?: MaterialArmazon[];
+    }
+  ) => {
     const params = new URLSearchParams();
     if (q.trim()) params.set("q", q.trim());
+    if (filters?.marcaId != null) params.set("marcaId", String(filters.marcaId));
+    if (filters?.ubicacion) params.set("ubicacion", filters.ubicacion);
+    if (filters?.tipos && filters.tipos.length > 0) {
+      for (const t of filters.tipos) params.append("tipos", t);
+    }
+    if (filters?.materiales && filters.materiales.length > 0) {
+      for (const m of filters.materiales) params.append("materiales", m);
+    }
     params.set("limit", String(limit));
     return request<ArmazonDTO[]>(`/api/armazones/buscar?${params.toString()}`);
   },
+
+  obtenerResumenArmazones: () =>
+    request<ResumenMarcaArmazonDTO[]>("/api/armazones/resumen"),
 
   crearArmazon: (payload: ArmazonRequest) =>
     request<ArmazonDTO>("/api/armazones", {
@@ -166,4 +236,127 @@ export const api = {
 
   obtenerMovimientos: (limit = 40) =>
     request<MovimientoStockDTO[]>(`/api/armazones/movimientos?limit=${limit}`),
+
+  // --- Cristales ---
+  obtenerResumenCristales: () =>
+    request<ResumenCristalesResponse>("/api/cristales/resumen"),
+
+  obtenerMatrizCristales: (params: {
+    material: MaterialCristal;
+    baseOptica: BaseOptica;
+    tratamientos: TratamientoCristal[];
+    indice?: string;
+    soloSinIndice?: boolean;
+  }) => {
+    const qs = new URLSearchParams();
+    qs.set("material", params.material);
+    qs.set("baseOptica", params.baseOptica);
+    for (const t of params.tratamientos) {
+      qs.append("tratamientos", t);
+    }
+    if (params.soloSinIndice) {
+      qs.set("soloSinIndice", "true");
+    } else if (params.indice && params.indice.trim() !== "") {
+      qs.set("indice", params.indice.trim());
+    }
+    return request<CristalDTO[]>(`/api/cristales/matriz?${qs.toString()}`);
+  },
+
+  buscarCristales: (params: CristalSearchParams) => {
+    const qs = new URLSearchParams();
+    if (params.esfera != null && params.esfera.trim() !== "") qs.set("esfera", params.esfera.trim());
+    if (params.cilindro != null && params.cilindro.trim() !== "") qs.set("cilindro", params.cilindro.trim());
+    if (params.incluirTransposicion !== undefined) {
+      qs.set("incluirTransposicion", String(params.incluirTransposicion));
+    }
+    if (params.material) qs.set("material", params.material);
+    if (params.baseOptica) qs.set("baseOptica", params.baseOptica);
+    if (params.tipoOptico) qs.set("tipoOptico", params.tipoOptico);
+    if (params.indice != null && params.indice.trim() !== "") qs.set("indice", params.indice.trim());
+    if (params.marcaId != null) qs.set("marcaId", String(params.marcaId));
+    if (params.tratamientos && params.tratamientos.length > 0) {
+      for (const t of params.tratamientos) {
+        qs.append("tratamientos", t);
+      }
+    }
+    if (params.soloConStock) qs.set("soloConStock", "true");
+    if (params.q && params.q.trim()) qs.set("q", params.q.trim());
+    qs.set("limit", String(params.limit ?? 50));
+    return request<CristalDTO[]>(`/api/cristales/buscar?${qs.toString()}`);
+  },
+
+  crearCristal: (payload: CristalRequest) =>
+    request<CristalDTO>("/api/cristales", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  actualizarCristal: (id: number, payload: CristalRequest) =>
+    request<CristalDTO>(`/api/cristales/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+
+  eliminarCristal: (id: number) =>
+    request<void>(`/api/cristales/${id}`, {
+      method: "DELETE",
+    }),
+
+  ajustarStockCristal: (
+    id: number,
+    delta: number,
+    origen: OrigenMovimiento = "MANUAL",
+    nota?: string
+  ) =>
+    request<CristalDTO>(`/api/cristales/${id}/stock`, {
+      method: "PATCH",
+      body: JSON.stringify({ delta, origen, nota: nota || null }),
+    }),
+
+  obtenerBalanceCristales: () => request<BalanceCristalesResponse>("/api/cristales/balance"),
+
+  obtenerMovimientosCristales: (limit = 40) =>
+    request<MovimientoCristalDTO[]>(`/api/cristales/movimientos?limit=${limit}`),
+
+  // --- Edición por Lotes, Borradores Preliminares e Historial (Snapshots) ---
+  obtenerBorrador: (ambito: AmbitoEdicion) =>
+    request<BorradorDTO | undefined>(`/api/edicion/borrador?ambito=${ambito}`),
+
+  guardarBorrador: (payload: BorradorRequest) =>
+    request<BorradorDTO>("/api/edicion/borrador", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+
+  eliminarBorrador: (ambito: AmbitoEdicion) =>
+    request<void>(`/api/edicion/borrador?ambito=${ambito}`, {
+      method: "DELETE",
+    }),
+
+  aplicarLoteCristales: (payload: LoteCristalesRequest) =>
+    request<LoteModificacionCompletoDTO>("/api/edicion/lotes/cristales", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  aplicarLoteArmazones: (payload: LoteArmazonesRequest) =>
+    request<LoteModificacionCompletoDTO>("/api/edicion/lotes/armazones", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  listarHistorialLotes: (ambito?: AmbitoEdicion, limit = 40) => {
+    const qs = new URLSearchParams();
+    if (ambito) qs.set("ambito", ambito);
+    qs.set("limit", String(limit));
+    return request<LoteModificacionDTO[]>(`/api/edicion/historial?${qs.toString()}`);
+  },
+
+  obtenerDetalleLote: (loteId: number) =>
+    request<LoteModificacionCompletoDTO>(`/api/edicion/historial/${loteId}`),
+
+  revertirLote: (loteId: number) =>
+    request<LoteModificacionDTO>(`/api/edicion/historial/${loteId}/revertir`, {
+      method: "POST",
+    }),
 };

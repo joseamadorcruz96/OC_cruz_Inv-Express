@@ -168,7 +168,9 @@ export function VoiceAssistantBar({
             codigoModelo: intent.codigoModelo,
             variante: intent.variante ?? "",
             precio: intent.precio,
+            costo: 0,
             stock: cantidad,
+            ubicacion: "SALA_VENTA",
             proveedor: intent.proveedor ?? null,
           });
           setPreview(null);

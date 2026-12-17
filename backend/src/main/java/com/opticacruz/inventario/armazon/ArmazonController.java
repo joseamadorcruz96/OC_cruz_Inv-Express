@@ -32,9 +32,18 @@ public class ArmazonController {
     @GetMapping("/buscar")
     public List<ArmazonDTO> buscar(
             @RequestParam(name = "q", required = false) String query,
+            @RequestParam(name = "marcaId", required = false) Long marcaId,
+            @RequestParam(name = "ubicacion", required = false) UbicacionArmazon ubicacion,
+            @RequestParam(name = "tipos", required = false) List<TipoArmazon> tipos,
+            @RequestParam(name = "materiales", required = false) List<MaterialArmazon> materiales,
             @RequestParam(name = "limit", required = false) Integer limit
     ) {
-        return armazonService.buscar(query, limit);
+        return armazonService.buscar(query, marcaId, ubicacion, tipos, materiales, limit);
+    }
+
+    @GetMapping("/resumen")
+    public List<ResumenMarcaArmazonDTO> resumenPorMarca() {
+        return armazonService.obtenerResumenPorMarca();
     }
 
     @GetMapping("/sync")

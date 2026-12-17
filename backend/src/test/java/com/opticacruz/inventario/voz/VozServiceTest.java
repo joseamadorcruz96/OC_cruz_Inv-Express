@@ -2,7 +2,10 @@ package com.opticacruz.inventario.voz;
 
 import com.opticacruz.inventario.armazon.ArmazonDTO;
 import com.opticacruz.inventario.armazon.ArmazonService;
+import com.opticacruz.inventario.armazon.MaterialArmazon;
 import com.opticacruz.inventario.armazon.OrigenMovimiento;
+import com.opticacruz.inventario.armazon.TipoArmazon;
+import com.opticacruz.inventario.armazon.UbicacionArmazon;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -31,7 +34,8 @@ class VozServiceTest {
     private VozService vozService;
 
     private final ArmazonDTO solisNegro = new ArmazonDTO(
-            10L, "Solis", "SL-3025", "Negro Mate 54mm", 49990, 5, "Demo", true, 1, Instant.now()
+            10L, 1L, "Solis", "SL-3025", "Negro Mate 54mm", 49990, 14500, 5,
+            UbicacionArmazon.SALA_VENTA, TipoArmazon.OPTICO, MaterialArmazon.ACETATO, "Demo", true, 1, Instant.now()
     );
 
     @BeforeEach
@@ -58,7 +62,8 @@ class VozServiceTest {
     @Test
     void procesarComando_sumarConEjecutarTrueAplicaAjuste() {
         ArmazonDTO actualizado = new ArmazonDTO(
-                10L, "Solis", "SL-3025", "Negro Mate 54mm", 49990, 8, "Demo", true, 2, Instant.now()
+                10L, 1L, "Solis", "SL-3025", "Negro Mate 54mm", 49990, 14500, 8,
+                UbicacionArmazon.SALA_VENTA, TipoArmazon.OPTICO, MaterialArmazon.ACETATO, "Demo", true, 2, Instant.now()
         );
         when(geminiVoiceParser.interpretar("llegaron 3 solis 3025 negro"))
                 .thenReturn(new VozIntentDTO(AccionVoz.SUMAR, "Solis", "3025", "negro", null, 3, null));

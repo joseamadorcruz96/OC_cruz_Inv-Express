@@ -8,6 +8,7 @@ public record BalanceResponse(
         int totalModelos,
         int totalUnidades,
         long valorizacionTotalClp,
+        long valorizacionCostoTotalClp,
         int sinStockCount,
         int stockBajoCount,
         List<BalanceItemDTO> items

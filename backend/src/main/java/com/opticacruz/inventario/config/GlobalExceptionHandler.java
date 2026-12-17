@@ -70,7 +70,7 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleOptimisticLock(OptimisticLockingFailureException ex, HttpServletRequest request) {
         ProblemDetail pd = ProblemDetail.forStatusAndDetail(
                 HttpStatus.CONFLICT,
-                "El armazón fue modificado recientemente por otro operador. Recarga e intenta nuevamente."
+                "El registro fue modificado recientemente por otro operador. Recarga e intenta nuevamente."
         );
         pd.setTitle("Conflicto de concurrencia");
         pd.setInstance(URI.create(request.getRequestURI()));

@@ -24,6 +24,41 @@ public interface ArmazonRepository extends JpaRepository<Armazon, Long> {
             SELECT a.*
             FROM armazones a
             WHERE a.activo = TRUE
+              AND (CAST(:marcaId AS BIGINT) IS NULL OR a.marca_id = CAST(:marcaId AS BIGINT))
+              AND (CAST(:ubicacion AS VARCHAR) IS NULL OR a.ubicacion = CAST(:ubicacion AS VARCHAR))
+              AND (
+                CAST(:tiposCsv AS TEXT) IS NULL
+                OR a.tipo_armazon = ANY(string_to_array(CAST(:tiposCsv AS TEXT), ','))
+              )
+              AND (
+                CAST(:materialesCsv AS TEXT) IS NULL
+                OR a.material_armazon = ANY(string_to_array(CAST(:materialesCsv AS TEXT), ','))
+              )
+            ORDER BY a.codigo_modelo ASC, a.variante ASC, a.ubicacion ASC
+            LIMIT :limit
+            """, nativeQuery = true)
+    List<Armazon> listarFiltrados(
+            @Param("marcaId") Long marcaId,
+            @Param("ubicacion") String ubicacion,
+            @Param("tiposCsv") String tiposCsv,
+            @Param("materialesCsv") String materialesCsv,
+            @Param("limit") int limit
+    );
+
+    @Query(value = """
+            SELECT a.*
+            FROM armazones a
+            WHERE a.activo = TRUE
+              AND (CAST(:marcaId AS BIGINT) IS NULL OR a.marca_id = CAST(:marcaId AS BIGINT))
+              AND (CAST(:ubicacion AS VARCHAR) IS NULL OR a.ubicacion = CAST(:ubicacion AS VARCHAR))
+              AND (
+                CAST(:tiposCsv AS TEXT) IS NULL
+                OR a.tipo_armazon = ANY(string_to_array(CAST(:tiposCsv AS TEXT), ','))
+              )
+              AND (
+                CAST(:materialesCsv AS TEXT) IS NULL
+                OR a.material_armazon = ANY(string_to_array(CAST(:materialesCsv AS TEXT), ','))
+              )
               AND (
                 a.texto_busqueda LIKE '%' || lower(f_unaccent(:q)) || '%'
                 OR word_similarity(lower(f_unaccent(:q)), a.texto_busqueda) >= 0.30
@@ -43,23 +78,32 @@ public interface ArmazonRepository extends JpaRepository<Armazon, Long> {
               a.actualizado_en DESC
             LIMIT :limit
             """, nativeQuery = true)
-    List<Armazon> buscarPredictivo(@Param("q") String query, @Param("limit") int limit);
+    List<Armazon> buscarPredictivo(
+            @Param("q") String query,
+            @Param("marcaId") Long marcaId,
+            @Param("ubicacion") String ubicacion,
+            @Param("tiposCsv") String tiposCsv,
+            @Param("materialesCsv") String materialesCsv,
+            @Param("limit") int limit
+    );
 
     @Query(value = """
             SELECT EXISTS(
                 SELECT 1
                 FROM armazones a
                 WHERE a.activo = TRUE
-                  AND lower(f_unaccent(a.marca)) = lower(f_unaccent(:marca))
+                  AND a.marca_id = :marcaId
                   AND lower(f_unaccent(a.codigo_modelo)) = lower(f_unaccent(:codigoModelo))
                   AND lower(f_unaccent(a.variante)) = lower(f_unaccent(:variante))
-                  AND (:excludeId IS NULL OR a.id <> :excludeId)
+                  AND a.ubicacion = :ubicacion
+                  AND (CAST(:excludeId AS BIGINT) IS NULL OR a.id <> CAST(:excludeId AS BIGINT))
             )
             """, nativeQuery = true)
     boolean existsActivoByIdentidad(
-            @Param("marca") String marca,
+            @Param("marcaId") Long marcaId,
             @Param("codigoModelo") String codigoModelo,
             @Param("variante") String variante,
+            @Param("ubicacion") String ubicacion,
             @Param("excludeId") Long excludeId
     );
 

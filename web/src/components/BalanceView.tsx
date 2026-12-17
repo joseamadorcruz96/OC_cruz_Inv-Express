@@ -102,20 +102,25 @@ export function BalanceView() {
         <>
           <section className="kpi-grid" aria-label="Resumen de valorización">
             <div className="kpi-card featured">
-              <div className="kpi-label">Valorización total</div>
+              <div className="kpi-label">Valorización Venta</div>
               <div className="kpi-value mono">{formatClp(balance.valorizacionTotalClp)}</div>
             </div>
             <div className="kpi-card">
-              <div className="kpi-label">Unidades totales</div>
-              <div className="kpi-value mono">{balance.totalUnidades.toLocaleString("es-CL")}</div>
+              <div className="kpi-label">Valorización Costo</div>
+              <div className="kpi-value mono">{formatClp(balance.valorizacionCostoTotalClp)}</div>
             </div>
             <div className="kpi-card">
-              <div className="kpi-label">Modelos activos</div>
-              <div className="kpi-value mono">{balance.totalModelos.toLocaleString("es-CL")}</div>
+              <div className="kpi-label">Unidades / Modelos</div>
+              <div className="kpi-value mono">
+                {balance.totalUnidades.toLocaleString("es-CL")}{" "}
+                <span style={{ fontSize: "0.95rem", color: "var(--ink-600)", fontWeight: 600 }}>
+                  ({balance.totalModelos})
+                </span>
+              </div>
             </div>
             <div className="kpi-card">
               <div className="kpi-label">Alertas de reposición</div>
-              <div className="kpi-value mono" style={{ fontSize: "1.25rem", marginTop: 4 }}>
+              <div className="kpi-value mono" style={{ fontSize: "1.2rem", marginTop: 4 }}>
                 <span style={{ color: "var(--danger-ink)" }}>{balance.sinStockCount} sin stock</span>
                 {" · "}
                 <span style={{ color: "var(--warn-ink)" }}>{balance.stockBajoCount} bajo</span>
@@ -155,10 +160,13 @@ export function BalanceView() {
                     <th>Marca</th>
                     <th>Código</th>
                     <th>Variante</th>
+                    <th>Ubicación</th>
                     <th>Proveedor</th>
+                    <th className="num">Costo</th>
                     <th className="num">Precio</th>
                     <th className="num">Stock</th>
-                    <th className="num">Subtotal</th>
+                    <th className="num">Sub. Costo</th>
+                    <th className="num">Sub. Venta</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -169,7 +177,13 @@ export function BalanceView() {
                       </td>
                       <td className="mono">{item.codigoModelo}</td>
                       <td>{item.variante || "—"}</td>
+                      <td>
+                        <span className={`loc-badge ${item.ubicacion === "BODEGA" ? "bodega" : "sala"}`}>
+                          {item.ubicacion === "BODEGA" ? "Bodega" : "Sala"}
+                        </span>
+                      </td>
                       <td style={{ color: "var(--ink-600)" }}>{item.proveedor || "—"}</td>
+                      <td className="num mono">{formatClp(item.costo)}</td>
                       <td className="num mono">{formatClp(item.precio)}</td>
                       <td className="num mono">
                         <strong
@@ -185,6 +199,7 @@ export function BalanceView() {
                           {item.stock}
                         </strong>
                       </td>
+                      <td className="num mono">{formatClp(item.subtotalCostoClp)}</td>
                       <td className="num mono">
                         <strong>{formatClp(item.subtotalClp)}</strong>
                       </td>
@@ -192,7 +207,7 @@ export function BalanceView() {
                   ))}
                   {filteredItems.length === 0 && (
                     <tr>
-                      <td colSpan={7} style={{ textAlign: "center", padding: 28, color: "var(--ink-600)" }}>
+                      <td colSpan={10} style={{ textAlign: "center", padding: 28, color: "var(--ink-600)" }}>
                         No hay armazones en este filtro.
                       </td>
                     </tr>

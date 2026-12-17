@@ -5,5 +5,6 @@ public enum OrigenMovimiento {
     VOZ,
     EDICION,
     CREACION,
+    IMPORTACION,
     DESHACER
 }

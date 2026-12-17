@@ -186,11 +186,16 @@ public class VozService {
         }
 
         ArmazonRequest request = new ArmazonRequest(
+                null,
                 intent.marca(),
                 intent.codigoModelo(),
                 intent.variante(),
                 intent.precio(),
+                0L,
                 intent.cantidadEfectiva(),
+                null,
+                null,
+                null,
                 intent.proveedor(),
                 null
         );

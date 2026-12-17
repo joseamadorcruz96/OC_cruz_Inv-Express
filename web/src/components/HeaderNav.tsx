@@ -1,9 +1,9 @@
-import { FileSpreadsheet, History, LogOut, Store } from "lucide-react";
+import { Disc, FileSpreadsheet, History, LogOut, Store } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { BrandMark } from "./BrandMark";
 import type { ServerStatus } from "./LoginView";
 
-export type AppTab = "sala" | "balance" | "movimientos";
+export type AppTab = "sala" | "cristales" | "balance" | "movimientos";
 
 interface HeaderNavProps {
   activeTab: AppTab;
@@ -32,7 +32,15 @@ export function HeaderNav({ activeTab, onSelectTab, serverStatus }: HeaderNavPro
             onClick={() => onSelectTab("sala")}
           >
             <Store size={16} />
-            <span>Sala de Ventas</span>
+            <span>Armazones</span>
+          </button>
+          <button
+            type="button"
+            className={`nav-tab ${activeTab === "cristales" ? "active" : ""}`}
+            onClick={() => onSelectTab("cristales")}
+          >
+            <Disc size={16} />
+            <span>Cristales</span>
           </button>
           <button
             type="button"
