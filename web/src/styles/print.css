@@ -1,0 +1,100 @@
+/* ==========================================================================
+   Óptica Cruz — Estilos de Impresión (@media print) para Balance Carta / A4
+   ========================================================================== */
+
+@media print {
+  @page {
+    size: letter portrait;
+    margin: 14mm 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 10pt;
+  }
+
+  .topbar,
+  .no-print,
+  .toast,
+  .modal-backdrop {
+    display: none !important;
+  }
+
+  .container {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-only-header {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2px solid #0b1f3a;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+  }
+
+  .print-only-header h1 {
+    margin: 0;
+    font-size: 16pt;
+    color: #0b1f3a;
+  }
+
+  .print-only-header p {
+    margin: 2px 0 0;
+    font-size: 9pt;
+    color: #334155;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 8px !important;
+    margin-bottom: 14px !important;
+  }
+
+  .kpi-card,
+  .kpi-card.featured {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #94a3b8 !important;
+    box-shadow: none !important;
+    padding: 8px 10px !important;
+  }
+
+  .kpi-card.featured .kpi-label {
+    color: #334155 !important;
+  }
+
+  .kpi-value {
+    font-size: 12pt !important;
+  }
+
+  .table-card {
+    border: 1px solid #94a3b8 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  .data-table {
+    font-size: 8.8pt !important;
+  }
+
+  .data-table th {
+    background: #e7f0fd !important;
+    color: #091a33 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    padding: 6px 8px !important;
+  }
+
+  .data-table td {
+    padding: 5px 8px !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+  }
+
+  .data-table tr {
+    break-inside: avoid;
+  }
+}
